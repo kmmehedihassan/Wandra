@@ -32,3 +32,4 @@ yarn-error.log*
 
 # Gunicorn control socket
 gunicorn.ctl
+.neon
