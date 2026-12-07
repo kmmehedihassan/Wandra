@@ -74,9 +74,17 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-# CORS: the React frontend is served from a different origin.
+# CORS: the React frontend is served from a different origin. When only
+# FRONTEND_URL is set (e.g. https://user.github.io/Wandra), its origin
+# (https://user.github.io) is allowed automatically.
+_frontend_url = config('FRONTEND_URL', default='').strip().rstrip('/')
+_frontend_origin = '/'.join(_frontend_url.split('/')[:3]) if _frontend_url.startswith('http') else ''
 CORS_ALLOW_ALL_ORIGINS = config('CORS_ALLOW_ALL_ORIGINS', default=False, cast=bool)
-CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='http://localhost:3000', cast=Csv())
+CORS_ALLOWED_ORIGINS = config(
+    'CORS_ALLOWED_ORIGINS',
+    default=','.join(o for o in (_frontend_origin, 'http://localhost:3000') if o),
+    cast=Csv(),
+)
 
 ROOT_URLCONF = 'djangoApi.urls'
 
@@ -150,7 +158,7 @@ else:
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='Wandra <no-reply@example.com>')
 
 # Where links in emails point (the React app).
-FRONTEND_URL = config('FRONTEND_URL', default=CORS_ALLOWED_ORIGINS[0] if CORS_ALLOWED_ORIGINS else 'http://localhost:3000')
+FRONTEND_URL = _frontend_url or (CORS_ALLOWED_ORIGINS[0] if CORS_ALLOWED_ORIGINS else 'http://localhost:3000')
 PASSWORD_RESET_TIMEOUT = config('PASSWORD_RESET_TIMEOUT', default=3600, cast=int)  # seconds
 
 # Payments through SSLCOMMERZ (bKash, Nagad, cards). Free sandbox credentials:

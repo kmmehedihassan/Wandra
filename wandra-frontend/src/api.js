@@ -10,6 +10,12 @@ export const API_BASE = (
   process.env.REACT_APP_API_URL || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
+// Free hosts (e.g. Render) put the API to sleep when idle; start waking it as
+// soon as the site opens so the first real request is fast.
+if (!DEMO_MODE && typeof window !== "undefined" && process.env.NODE_ENV === "production") {
+  fetch(`${API_BASE}/api/posts/categories/`).catch(() => {});
+}
+
 // Send a request to the backend (or the in-browser demo backend).
 // Returns { status, data }; throws ApiError(status 0) if the server can't be reached.
 async function send(path, { method = "GET", body, token } = {}) {

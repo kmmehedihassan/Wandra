@@ -1,7 +1,10 @@
-# Free hosting on GitHub Pages: builds the React site in demo mode
-# (REACT_APP_DEMO=true), where an in-browser backend replaces the Django API,
-# so every feature works without a server. Live at
-# https://<owner>.github.io/<repo>/
+# Free hosting on GitHub Pages, live at https://<owner>.github.io/<repo>/
+#
+# Real mode: set the repository variable WANDRA_API_URL (Settings → Secrets and
+# variables → Actions → Variables) to the backend address, e.g.
+# https://wandra-api.onrender.com. The site then uses the real Django API:
+# shared accounts and data, real emails and payments.
+# Without it, the site is built in demo mode (an in-browser backend).
 name: Deploy website to GitHub Pages
 
 on:
@@ -33,11 +36,12 @@ jobs:
           cache: npm
           cache-dependency-path: wandra-frontend/package-lock.json
       - run: npm ci
-      - name: Build (demo mode, served from /<repo>/)
+      - name: Build (served from /<repo>/)
         run: npm run build
         env:
           CI: "false"
-          REACT_APP_DEMO: "true"
+          REACT_APP_API_URL: ${{ vars.WANDRA_API_URL }}
+          REACT_APP_DEMO: ${{ vars.WANDRA_API_URL == '' && 'true' || 'false' }}
           PUBLIC_URL: /${{ github.event.repository.name }}
       - name: Make deep links work (Pages serves 404.html for unknown paths)
         run: |

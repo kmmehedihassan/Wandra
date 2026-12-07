@@ -3,71 +3,70 @@
 Everything below is done in web dashboards, and each host redeploys automatically on every push
 to `main`. Check each provider's current plans before you start; free tiers change.
 
-- **Free, no accounts needed: GitHub Pages demo** (already set up, see "Free static demo" in
-  `README.md`). Everything works, but data stays in each visitor's browser.
-- **Free:** [Neon](https://neon.tech) (database) + [Render](https://render.com) (backend) +
-  [Cloudflare Pages](https://pages.cloudflare.com) or [Netlify](https://www.netlify.com) (website).
+- **Free:** GitHub Pages (website) + [Neon](https://neon.tech) (database) + [Render](https://render.com) (backend) +
+  [Brevo](https://www.brevo.com) (emails). Without a backend the site runs as an in-browser demo.
   Render's free backend sleeps after about 15 minutes without visitors, so the first visit after a
   quiet spell takes up to a minute.
 - **Paid, always on:** [Railway](https://railway.com) for the backend and database (section B).
 
 ---
 
-# A. Free setup
+# A. Free setup (real accounts, real emails)
+
+About 15 minutes, all in the browser. You'll create three free accounts: **Neon** (database),
+**Brevo** (emails) and **Render** (backend). The website itself is already hosted on GitHub Pages.
 
 ## A1. Database on Neon
 
-1. Sign up at neon.tech (GitHub login works) → **Create project** (any name, region close to
-   Bangladesh such as Singapore).
-2. On the project dashboard click **Connect** and copy the **connection string**. It looks like
-   `postgresql://user:password@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`.
+1. Sign up at neon.tech (GitHub login works) → **Create project** (any name, region
+   **Singapore**, closest to Bangladesh).
+2. Click **Connect** and copy the **connection string**
+   (`postgresql://user:password@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`).
    Keep it private.
 
-## A2. Backend on Render
+## A2. Emails on Brevo (password reset, booking confirmations)
+
+1. Sign up at brevo.com (free plan: 300 emails a day).
+2. **Senders, domains & dedicated IPs → Senders → Add a sender**: your name and the email address
+   emails should come from (your Gmail works). Click the link Brevo emails you to verify it.
+3. **SMTP & API → API keys → Generate a new API key**. Copy it (starts with `xkeysib-`).
+
+## A3. Backend on Render
 
 1. Sign up at render.com with GitHub → **New → Blueprint** → choose the **Wandra** repository.
-   Render reads `render.yaml` from the repo and sets up a free web service called `wandra-api`.
-2. Render asks for these values (the `SECRET_KEY` is generated for you):
+   Render reads `render.yaml` and sets up a free web service called `wandra-api`.
+2. Fill in the values it asks for:
 
    | Variable | Value |
    |---|---|
-   | `DATABASE_URL` | the Neon connection string from A1 |
-   | `DJANGO_SUPERUSER_USERNAME` | your admin username |
-   | `DJANGO_SUPERUSER_EMAIL` | your email |
-   | `DJANGO_SUPERUSER_PASSWORD` | a strong password |
-   | `CORS_ALLOWED_ORIGINS` | leave as `http://localhost:3000` for now; you'll set it in A4 |
-   | `FRONTEND_URL` | same, for now |
+   | `DATABASE_URL` | the Neon connection string (A1) |
+   | `BREVO_API_KEY` | the Brevo API key (A2) |
+   | `DEFAULT_FROM_EMAIL` | `Wandra <the-sender-you-verified@gmail.com>` |
+   | `DJANGO_SUPERUSER_USERNAME` / `_EMAIL` / `_PASSWORD` | your admin login |
+   | `SSLCOMMERZ_STORE_ID` / `_PASSWORD` | leave empty (demo card checkout), or see "Payments" in `README.md` |
 
-3. Click **Apply** and wait for the first deploy (a few minutes). Your backend address appears at
-   the top of the service page, e.g. `https://wandra-api.onrender.com` (it's allowed automatically,
-   no `ALLOWED_HOSTS` needed).
-4. Check it: `https://wandra-api.onrender.com/api/posts/` shows data; `/admin/` is the admin.
+   `SECRET_KEY` is generated and `FRONTEND_URL` is already set to
+   `https://kmmehedihassan.github.io/Wandra` (its origin is allowed for CORS automatically).
+3. **Apply** and wait for the first deploy. Copy the service address shown at the top, e.g.
+   `https://wandra-api.onrender.com`. Check it: `https://wandra-api.onrender.com/api/posts/`
+   shows JSON; `/admin/` is the admin.
 
-## A3. Website on Cloudflare Pages
+## A4. Point the website at the backend (GitHub)
 
-1. Sign up at dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git** → choose
-   **Wandra**.
-2. Build settings:
-   - **Framework preset:** Create React App
-   - **Root directory:** `wandra-frontend`
-   - **Build command:** `npm run build`
-   - **Build output directory:** `build`
-   - **Environment variable:** `REACT_APP_API_URL` = your Render address from A2
-3. **Save and Deploy.** You get an address like `https://wandra.pages.dev`.
+1. On github.com/kmmehedihassan/Wandra: **Settings → Pages → Source: GitHub Actions** (once).
+2. **Settings → Secrets and variables → Actions → Variables → New repository variable**:
+   name `WANDRA_API_URL`, value your Render address from A3 (no trailing slash).
+3. **Actions → Deploy website to GitHub Pages → Run workflow** (branch `main`).
 
-(Netlify works the same way: base directory `wandra-frontend`, build command `npm run build`,
-publish directory `build`, same environment variable.)
+Open https://kmmehedihassan.github.io/Wandra/, register, then try "Forgot password?": the email
+arrives from your Brevo sender. Without `WANDRA_API_URL` the site falls back to the in-browser demo.
 
-## A4. Connect them
+Render's free backend sleeps after ~15 minutes without visitors; the site starts waking it as soon as
+it opens, and the first request can take up to a minute.
 
-In Render → `wandra-api` → **Environment**, change:
-
-| Variable | Value |
-|---|---|
-| `CORS_ALLOWED_ORIGINS` | your website address, e.g. `https://wandra.pages.dev` |
-| `FRONTEND_URL` | the same address |
-
-Save; Render redeploys. Open your website, register and make a test booking. Done.
+(Prefer Cloudflare Pages or Netlify for the website? Base directory `wandra-frontend`, build command
+`npm run build`, output `build`, environment variable `REACT_APP_API_URL` = your Render address, then
+set `FRONTEND_URL` on Render to that site's address.)
 
 ---
 

@@ -47,7 +47,8 @@ To turn it on: repository **Settings → Pages → Source: GitHub Actions**, the
 "Deploy website to GitHub Pages" workflow (or push). Run the demo locally with
 `REACT_APP_DEMO=true npm start`.
 
-For a shared database and real emails/payments, deploy the backend as below.
+Set the repository variable `WANDRA_API_URL` to a deployed backend and the same workflow builds the
+real site instead (shared accounts, real emails and payments); see [DEPLOY.md](DEPLOY.md) section A.
 
 ## Deploying (Railway)
 
