@@ -228,8 +228,14 @@ def start_payment(request):
         order.status = Order.Status.FAILED
         order.note = f'Could not start payment: {exc}'[:255]
         order.save(update_fields=['status', 'note'])
-        return Response({'detail': "We couldn't reach the payment service. Please try again in a moment."},
-                        status=status.HTTP_502_BAD_GATEWAY)
+        if isinstance(exc, RuntimeError):
+            # SSLCOMMERZ answered but refused (e.g. wrong store id/password, inactive store).
+            detail = f'The payment gateway refused the request: {exc}.'
+            if 'credential' in str(exc).lower() or 'de-active' in str(exc).lower():
+                detail += ' Check SSLCOMMERZ_STORE_ID, SSLCOMMERZ_STORE_PASSWORD and SSLCOMMERZ_SANDBOX on the server.'
+        else:
+            detail = "We couldn't reach the payment service. Please try again in a moment."
+        return Response({'detail': detail}, status=status.HTTP_502_BAD_GATEWAY)
     return Response({'url': url, 'order': str(order.reference)}, status=status.HTTP_201_CREATED)
 
 

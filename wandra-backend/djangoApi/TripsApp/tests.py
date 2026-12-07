@@ -1,4 +1,5 @@
 from datetime import timedelta
+import urllib.error
 from unittest import mock
 
 from django.contrib.auth.models import User
@@ -443,7 +444,12 @@ class SSLCommerzTests(TripsTestCase):
         with mock.patch('TripsApp.payments._post_form', return_value={'status': 'FAILED', 'failedreason': 'Store inactive'}):
             resp = self.client.post('/api/payments/start/', self.BILLING, format='json')
         self.assertEqual(resp.status_code, 502)
+        self.assertIn('Store inactive', resp.data['detail'])  # the gateway's reason is shown
         self.assertEqual(Order.objects.latest('created_at').status, Order.Status.FAILED)
+        with mock.patch('TripsApp.payments._post_form', side_effect=urllib.error.URLError('timed out')):
+            resp = self.client.post('/api/payments/start/', self.BILLING, format='json')
+        self.assertEqual(resp.status_code, 502)
+        self.assertIn("couldn't reach", resp.data['detail'])
 
     def test_orders_are_private(self):
         order = self.start()
