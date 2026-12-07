@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { BsEye, BsEyeSlash } from "react-icons/bs";
-import { API_BASE, errorMessage, saveSession } from "../../api";
+import { publicFetch, saveSession } from "../../api";
 
 const Signin = ({ onForgot }) => {
   const [form, setForm] = useState({ username: "", password: "" });
@@ -26,19 +26,13 @@ const Signin = ({ onForgot }) => {
     if (!validate()) return;
     setSubmitting(true);
     try {
-      const resp = await fetch(`${API_BASE}/auth/login`, {
-        method: "POST",
-        headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({ username: form.username.trim(), password: form.password }),
+      const data = await publicFetch("/auth/login", {
+        body: { username: form.username.trim(), password: form.password },
+        fallback: "Login unsuccessful. Try again!",
       });
-      const data = await resp.json().catch(() => null);
-      if (!resp.ok) {
-        setErrors({ form: errorMessage(data, "Login unsuccessful. Try again!") });
-        return;
-      }
       saveSession(data); // the navbar closes the modal once the session exists
     } catch (err) {
-      setErrors({ form: "Could not reach the server. Try again later." });
+      setErrors({ form: err.status === 0 ? "Could not reach the server. Try again later." : err.message });
     } finally {
       setSubmitting(false);
     }

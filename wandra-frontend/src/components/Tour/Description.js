@@ -19,7 +19,7 @@ const Description = () => {
     <>
       <PageHero eyebrow={tour.category} title={tour.title} image={tour.img} tall>
         <div className="hero-meta">
-          <Stars value={tour.rating} />
+          <Stars value={(summary.tours[tour.id] && summary.tours[tour.id].average) || tour.rating} />
           <ReviewBadge summary={summary.tours[tour.id]} className="on-dark" />
           <span>
             <MdOutlinePlace /> {tour.name}, {tour.location}

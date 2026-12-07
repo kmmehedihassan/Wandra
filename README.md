@@ -7,6 +7,9 @@ Travel booking site for destinations in Bangladesh: browse destinations, book gu
 | Frontend | React 18, React Router 5 | `wandra-frontend/` |
 | Backend | Django 6 + Django REST Framework (token auth) | `wandra-backend/djangoApi/` |
 
+**Live demo (free, GitHub Pages): https://kmmehedihassan.github.io/Wandra/**
+Log in as `demo` / `wandra123` or register your own account.
+
 ## Run locally
 
 **Backend**
@@ -30,6 +33,21 @@ npm ci
 cp .env.example .env          # REACT_APP_API_URL points at the backend
 npm start                     # http://localhost:3000
 ```
+
+## Free static demo (GitHub Pages)
+
+`.github/workflows/pages.yml` builds the frontend with `REACT_APP_DEMO=true` and publishes it to
+GitHub Pages on every push. In demo mode `src/demo/backend.js` answers every API call inside the
+browser (same URLs, rules and JSON as the Django API) and keeps the data in `localStorage`, so
+accounts, cart, checkout, bookings, cancellations, reviews, the wishlist, blog posts with photos,
+comments and likes all work with no server. Each visitor gets their own data; a demo account
+(`demo` / `wandra123`) comes with a finished trip to review and an upcoming stay.
+
+To turn it on: repository **Settings → Pages → Source: GitHub Actions**, then run the
+"Deploy website to GitHub Pages" workflow (or push). Run the demo locally with
+`REACT_APP_DEMO=true npm start`.
+
+For a shared database and real emails/payments, deploy the backend as below.
 
 ## Deploying (Railway)
 

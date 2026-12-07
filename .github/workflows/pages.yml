@@ -1,0 +1,59 @@
+# Free hosting on GitHub Pages: builds the React site in demo mode
+# (REACT_APP_DEMO=true), where an in-browser backend replaces the Django API,
+# so every feature works without a server. Live at
+# https://<owner>.github.io/<repo>/
+name: Deploy website to GitHub Pages
+
+on:
+  push:
+    branches: [main, claude/sleepy-wozniak-ytxg5o]
+    paths: [wandra-frontend/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wandra-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: wandra-frontend/package-lock.json
+      - run: npm ci
+      - name: Build (demo mode, served from /<repo>/)
+        run: npm run build
+        env:
+          CI: "false"
+          REACT_APP_DEMO: "true"
+          PUBLIC_URL: /${{ github.event.repository.name }}
+      - name: Make deep links work (Pages serves 404.html for unknown paths)
+        run: |
+          cp build/index.html build/404.html
+          touch build/.nojekyll
+          rm -f build/_redirects
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: wandra-frontend/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

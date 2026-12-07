@@ -31,7 +31,7 @@ const TourCard = ({ tour }) => {
         {tour.month}
       </div>
       <div className="chip-row" style={{ alignItems: "center" }}>
-        <Stars value={tour.rating} />
+        <Stars value={(summary.tours[tour.id] && summary.tours[tour.id].average) || tour.rating} />
         <ReviewBadge summary={summary.tours[tour.id]} />
       </div>
       <p className="media-card-desc">{tour.description}</p>

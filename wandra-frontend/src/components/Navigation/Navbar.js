@@ -28,6 +28,7 @@ const Navbar = () => {
   useEffect(() => {
     setMenuOpen(false);
     setUserMenu(false);
+    setAuthTab(null);
   }, [location.pathname]);
 
   // Escape closes the mobile menu and the user menu.

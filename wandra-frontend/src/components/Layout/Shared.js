@@ -13,24 +13,33 @@ export function imageInfo(src) {
   return manifest[src] || null;
 }
 
+// Bundled photos use root paths like "/images/x.jpg". Prefix them with the
+// site's base path so they also load when the app is served from a
+// sub-folder (e.g. https://user.github.io/Wandra/).
+const BASE = (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
+export function assetUrl(src) {
+  if (!src || !BASE || typeof src !== "string") return src;
+  return src.startsWith("/images/") ? `${BASE}${src}` : src;
+}
+
 // Best WebP copy for a CSS background of roughly `width` pixels.
 export function backgroundUrl(src, width = 1600) {
   const info = imageInfo(src);
-  if (!info) return src;
+  if (!info) return assetUrl(src);
   const pick = info.srcset.find(([, w]) => w >= width) || info.srcset[info.srcset.length - 1];
-  return pick[0];
+  return assetUrl(pick[0]);
 }
 
 export function Img({ src, alt = "", sizes = "(max-width: 720px) 100vw, 420px", className = "", eager = false, ...rest }) {
   const [loaded, setLoaded] = useState(false);
   const info = imageInfo(src);
   if (!info) {
-    return <img src={src} alt={alt} className={className} loading={eager ? "eager" : "lazy"} decoding="async" {...rest} />;
+    return <img src={assetUrl(src)} alt={alt} className={className} loading={eager ? "eager" : "lazy"} decoding="async" {...rest} />;
   }
   return (
     <img
-      src={info.srcset[Math.min(1, info.srcset.length - 1)][0]}
-      srcSet={info.srcset.map(([url, w]) => `${url} ${w}w`).join(", ")}
+      src={assetUrl(info.srcset[Math.min(1, info.srcset.length - 1)][0])}
+      srcSet={info.srcset.map(([url, w]) => `${assetUrl(url)} ${w}w`).join(", ")}
       sizes={sizes}
       width={info.w}
       height={info.h}

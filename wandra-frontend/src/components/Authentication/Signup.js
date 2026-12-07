@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { BsEye, BsEyeSlash } from "react-icons/bs";
-import { API_BASE, errorMessage, saveSession } from "../../api";
+import { publicFetch, saveSession } from "../../api";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -54,23 +54,13 @@ const Signup = () => {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${API_BASE}/auth/register`, {
-        method: "POST",
-        headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: form.username.trim(),
-          email: form.email.trim(),
-          password: form.password,
-        }),
+      const data = await publicFetch("/auth/register", {
+        body: { username: form.username.trim(), email: form.email.trim(), password: form.password },
+        fallback: "Registration failed. Try again!",
       });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setErrors({ form: errorMessage(data, "Registration failed. Try again!") });
-        return;
-      }
       saveSession(data); // signed in straight away; the navbar closes the modal
     } catch (err) {
-      setErrors({ form: "Could not reach the server. Try again later." });
+      setErrors({ form: err.status === 0 ? "Could not reach the server. Try again later." : err.message });
     } finally {
       setSubmitting(false);
     }

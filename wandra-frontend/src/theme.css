@@ -1422,3 +1422,8 @@ dd a,
   text-align: center;
   gap: 4px;
 }
+
+.demo-hint {
+  margin-bottom: 14px;
+  font-size: 0.88rem;
+}

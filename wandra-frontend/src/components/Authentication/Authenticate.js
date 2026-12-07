@@ -4,6 +4,7 @@ import { HiOutlineX } from "react-icons/hi";
 import Signup from "./Signup";
 import Signin from "./Signin";
 import ForgotPassword from "./ForgotPassword";
+import { DEMO_MODE } from "../../api";
 
 const COPY = {
   login: { title: "Welcome back", text: "Log in to book tours and hotels, and manage your trips." },
@@ -54,6 +55,11 @@ const Authenticate = ({ initialTab = "login", onClose }) => {
                 </button>
               ))}
             </div>
+            {DEMO_MODE && tab === "login" && (
+              <div className="alert alert-info demo-hint" role="note">
+                Try the demo account: <strong>demo</strong> / <strong>wandra123</strong>, or register your own.
+              </div>
+            )}
             {tab === "login" ? <Signin onForgot={() => setTab("forgot")} /> : <Signup />}
           </>
         )}

@@ -3,6 +3,8 @@
 Everything below is done in web dashboards, and each host redeploys automatically on every push
 to `main`. Check each provider's current plans before you start; free tiers change.
 
+- **Free, no accounts needed: GitHub Pages demo** (already set up, see "Free static demo" in
+  `README.md`). Everything works, but data stays in each visitor's browser.
 - **Free:** [Neon](https://neon.tech) (database) + [Render](https://render.com) (backend) +
   [Cloudflare Pages](https://pages.cloudflare.com) or [Netlify](https://www.netlify.com) (website).
   Render's free backend sleeps after about 15 minutes without visitors, so the first visit after a

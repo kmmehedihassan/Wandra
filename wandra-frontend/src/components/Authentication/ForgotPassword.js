@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { apiFetch } from "../../api";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -9,6 +10,7 @@ const ForgotPassword = ({ onBack }) => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState("");
+  const [resetLink, setResetLink] = useState("");
   const [sending, setSending] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -19,6 +21,7 @@ const ForgotPassword = ({ onBack }) => {
     try {
       const data = await apiFetch("/auth/password/reset", { method: "POST", body: { email: email.trim() } });
       setSent(data.detail);
+      setResetLink(data.resetLink || "");
     } catch (err) {
       setError(err.status === 429 ? "Too many reset requests. Please wait a while and try again." : err.message);
     } finally {
@@ -30,9 +33,15 @@ const ForgotPassword = ({ onBack }) => {
     return (
       <div>
         <div className="alert alert-success" role="status">{sent}</div>
-        <p className="muted small mt-2">The link expires in 1 hour. Didn't get it? Check your spam folder or try again.</p>
+        {resetLink ? (
+          <Link className="btn btn-primary btn-block mt-2" to={resetLink}>
+            Choose a new password
+          </Link>
+        ) : (
+          <p className="muted small mt-2">The link expires in 1 hour. Didn't get it? Check your spam folder or try again.</p>
+        )}
         <div className="chip-row mt-2">
-          <button type="button" className="btn btn-outline" onClick={() => setSent("")}>Send again</button>
+          <button type="button" className="btn btn-outline" onClick={() => { setSent(""); setResetLink(""); }}>Send again</button>
           <button type="button" className="btn btn-primary" onClick={onBack}>Back to log in</button>
         </div>
       </div>
