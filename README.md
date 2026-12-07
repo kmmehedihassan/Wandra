@@ -7,8 +7,28 @@ Travel booking site for destinations in Bangladesh: browse destinations, book gu
 | Frontend | React 18, React Router 5 | `wandra-frontend/` |
 | Backend | Django 6 + Django REST Framework (token auth) | `wandra-backend/djangoApi/` |
 
-**Live demo (free, GitHub Pages): https://kmmehedihassan.github.io/Wandra/**
-Log in as `demo` / `wandra123` or register your own account.
+**Live site: https://kmmehedihassan.github.io/Wandra/** (website on GitHub Pages, API on Render,
+database on Neon). Register an account to book trips, pay and write posts.
+
+![Wandra home page](docs/screenshots/home.webp)
+
+## Screenshots
+
+| Destinations | Guided tours |
+|---|---|
+| ![Destinations with an interactive map](docs/screenshots/destinations.webp) | ![Tour list with filters](docs/screenshots/tours.webp) |
+| **Book a tour** (live seat availability) | **Pick hotel rooms** (live room availability) |
+| ![Tour booking form](docs/screenshots/tour-booking.webp) | ![Hotel room selection](docs/screenshots/hotel-rooms.webp) |
+| **Pay with SSLCOMMERZ** (bKash, Nagad, Rocket, cards) | **Payment received** |
+| ![Cart with SSLCOMMERZ checkout](docs/screenshots/checkout-sslcommerz.webp) | ![Payment received confirmation](docs/screenshots/payment-received.webp) |
+| **My bookings** (cancel upcoming trips) | **Travel blog** (posts, photos, likes, comments) |
+| ![Dashboard with confirmed bookings](docs/screenshots/my-bookings.webp) | ![Travel blog](docs/screenshots/blog.webp) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile-home.webp" alt="Home page on a phone" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-tour.webp" alt="Tour page on a phone" width="260">
+</p>
 
 ## Run locally
 
@@ -34,9 +54,10 @@ cp .env.example .env          # REACT_APP_API_URL points at the backend
 npm start                     # http://localhost:3000
 ```
 
-## Free static demo (GitHub Pages)
+## Free static demo mode (GitHub Pages)
 
-`.github/workflows/pages.yml` builds the frontend with `REACT_APP_DEMO=true` and publishes it to
+When the repository variable `WANDRA_API_URL` is not set, `.github/workflows/pages.yml` builds the
+frontend with `REACT_APP_DEMO=true` and publishes it to
 GitHub Pages on every push. In demo mode `src/demo/backend.js` answers every API call inside the
 browser (same URLs, rules and JSON as the Django API) and keeps the data in `localStorage`, so
 accounts, cart, checkout, bookings, cancellations, reviews, the wishlist, blog posts with photos,
@@ -71,6 +92,21 @@ Customers pay on SSLCOMMERZ's secure page with bKash, Nagad, Rocket or a card; c
 details never reach this server. Bookings are created only after the server re-checks the payment
 with SSLCOMMERZ's validation API (status, amount, currency, transaction id), and the IPN
 notification books the order even if the customer closes the tab.
+
+**How paying works**
+
+1. The customer fills in billing details in the cart and clicks **Pay**.
+2. They pay on SSLCOMMERZ's secure page with bKash, Nagad, Rocket or a card.
+3. SSLCOMMERZ sends them back; the server validates the payment and confirms the bookings.
+
+| 1. Billing details | 3. Back on Wandra, payment received |
+|---|---|
+| ![Cart with SSLCOMMERZ checkout](docs/screenshots/checkout-sslcommerz.webp) | ![Payment received](docs/screenshots/payment-received.webp) |
+| **4. The booking shows up as confirmed** | |
+| ![Confirmed bookings](docs/screenshots/my-bookings.webp) | |
+
+If SSLCOMMERZ refuses to start a payment (for example "Store Credential Error Or Store is De-active"
+when the store id or password is wrong), the cart shows its reason and the server log records it.
 
 **Test for free (sandbox)**
 
