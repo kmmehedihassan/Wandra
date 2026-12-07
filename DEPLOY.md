@@ -39,7 +39,7 @@ About 15 minutes, all in the browser. You'll create three free accounts: **Neon*
 
    | Variable | Value |
    |---|---|
-   | `DATABASE_URL` | the Neon connection string (A1) |
+   | `DATABASE_URL` | the Neon connection string (A1), with **Connection pooling** on (host ends in `-pooler`) |
    | `BREVO_API_KEY` | the Brevo API key (A2) |
    | `DEFAULT_FROM_EMAIL` | `Wandra <the-sender-you-verified@gmail.com>` |
    | `DJANGO_SUPERUSER_USERNAME` / `_EMAIL` / `_PASSWORD` | your admin login |

@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 import dj_database_url
 from decouple import config, Csv
@@ -106,13 +107,26 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'djangoApi.wsgi.application'
 
-# Database — SQLite locally, PostgreSQL on Railway
-DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600
-    )
-}
+# Database — SQLite locally, PostgreSQL (Neon) in production.
+# Neon gives a pooled URL (host contains "-pooler", PgBouncer in transaction
+# mode) for app traffic and a direct URL for migrations and other session-level
+# work. Set DATABASE_URL to the pooled one; the direct one is taken from
+# DATABASE_URL_UNPOOLED or derived by dropping "-pooler" from the host.
+DATABASE_URL = config('DATABASE_URL', default='')
+DATABASE_URL_UNPOOLED = config('DATABASE_URL_UNPOOLED', default='')
+if not DATABASE_URL_UNPOOLED and '-pooler.' in DATABASE_URL:
+    DATABASE_URL_UNPOOLED = DATABASE_URL.replace('-pooler.', '.', 1)
+_DIRECT_COMMANDS = {'migrate', 'makemigrations', 'showmigrations', 'sqlmigrate', 'dbshell', 'flush',
+                    'loaddata', 'dumpdata', 'sync_catalog'}
+_use_direct = bool(DATABASE_URL_UNPOOLED) and len(sys.argv) > 1 and sys.argv[1] in _DIRECT_COMMANDS
+_db_url = DATABASE_URL_UNPOOLED if _use_direct else DATABASE_URL
+if _db_url:
+    DATABASES = {'default': dj_database_url.parse(_db_url, conn_max_age=600, conn_health_checks=True)}
+    if '-pooler.' in _db_url:
+        # Server-side cursors don't survive PgBouncer's transaction pooling.
+        DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
+else:
+    DATABASES = {'default': dj_database_url.parse(f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600)}
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
